@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Telegram bot secrets
+telegram-bot/.env
+
+dist-offline
+
+# Claude Code local settings
+.claude/

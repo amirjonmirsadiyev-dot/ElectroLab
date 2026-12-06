@@ -6,9 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:offline": "vite build -c vite.offline.config.ts",
+    "build:single": "vite build -c vite.offline.config.ts && node scripts/single-html.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "telegram": "node telegram-bot/start.mjs"
   },
   "dependencies": {
     "@animate-ui/react": "^2.4.2",

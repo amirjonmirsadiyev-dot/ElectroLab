@@ -1,4 +1,4 @@
-import { ChevronDown, Droplets, RadioTower, Workflow, Zap, type LucideIcon } from 'lucide-react'
+import { Atom, Blocks, ChevronDown, Drone, Droplets, RadioTower, Workflow, Zap, type LucideIcon } from 'lucide-react'
 import { BrandLogo } from '@/components/BrandLogo'
 import {
   DropdownMenu,
@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useI18n } from '@/i18n'
+import { useSectionsBook } from '@/i18n/sections'
 import { cn } from '@/lib/utils'
 
 /*
@@ -19,15 +20,27 @@ import { cn } from '@/lib/utils'
  * menu only changes the address.
  */
 
-export type Lab = 'board' | 'power' | 'hydraulics' | 'telecom' | 'pipelines'
+export type Lab = 'board' | 'projects' | 'physics' | 'drone' | 'power' | 'hydraulics' | 'telecom' | 'pipelines'
 
 export const POWER_HASH = '#/power'
 export const HYDRAULICS_HASH = '#/hydraulics'
 export const TELECOM_HASH = '#/telecom'
 export const PIPELINES_HASH = '#/pipelines'
+export const PROJECTS_HASH = '#/projects'
+export const PHYSICS_HASH = '#/physics'
+export const DRONE_HASH = '#/drone'
 
-const ADDRESS: Record<Lab, string> = { board: '#/', power: POWER_HASH, hydraulics: HYDRAULICS_HASH, telecom: TELECOM_HASH, pipelines: PIPELINES_HASH }
-const LABS: Lab[] = ['board', 'power', 'hydraulics', 'telecom', 'pipelines']
+const ADDRESS: Record<Lab, string> = {
+  board: '#/',
+  projects: PROJECTS_HASH,
+  physics: PHYSICS_HASH,
+  drone: DRONE_HASH,
+  power: POWER_HASH,
+  hydraulics: HYDRAULICS_HASH,
+  telecom: TELECOM_HASH,
+  pipelines: PIPELINES_HASH,
+}
+const LABS: Lab[] = ['board', 'projects', 'physics', 'drone', 'power', 'hydraulics', 'telecom', 'pipelines']
 
 /** Starts loading the other labs before one is picked, e.g. when the pointer reaches the menu. */
 const preload = () => {
@@ -35,6 +48,9 @@ const preload = () => {
   void import('@/hydraulics/HydraulicsLab')
   void import('@/telecom/TelecomLab')
   void import('@/pipeline/PipelineLab')
+  void import('@/sections/projects/ProjectsPage')
+  void import('@/sections/physics/PhysicsPage')
+  void import('@/sections/drone/DronePage')
 }
 
 const MARKS: Record<Exclude<Lab, 'board'>, { icon: LucideIcon; color: string }> = {
@@ -42,6 +58,9 @@ const MARKS: Record<Exclude<Lab, 'board'>, { icon: LucideIcon; color: string }> 
   hydraulics: { icon: Droplets, color: 'oklch(0.62 0.14 215)' },
   telecom: { icon: RadioTower, color: 'oklch(0.55 0.17 250)' },
   pipelines: { icon: Workflow, color: 'var(--primary)' },
+  projects: { icon: Blocks, color: 'oklch(0.6 0.16 150)' },
+  physics: { icon: Atom, color: 'oklch(0.56 0.2 300)' },
+  drone: { icon: Drone, color: 'oklch(0.6 0.19 25)' },
 }
 
 function LabMark({ lab, className }: { lab: Exclude<Lab, 'board'>; className?: string }) {
@@ -55,9 +74,22 @@ function LabMark({ lab, className }: { lab: Exclude<Lab, 'board'>; className?: s
 
 export function LabSwitcher({ current }: { current: Lab }) {
   const { t } = useI18n()
-  const name: Record<Lab, string> = { board: t.app.title, power: t.toolbar.power, hydraulics: t.toolbar.hydraulics, telecom: t.toolbar.telecom, pipelines: t.toolbar.pipelines }
+  const sections = useSectionsBook()
+  const name: Record<Lab, string> = {
+    board: t.app.title,
+    projects: sections.labs.projects.name,
+    physics: sections.labs.physics.name,
+    drone: sections.labs.drone.name,
+    power: t.toolbar.power,
+    hydraulics: t.toolbar.hydraulics,
+    telecom: t.toolbar.telecom,
+    pipelines: t.toolbar.pipelines,
+  }
   const hint: Record<Lab, string> = {
     board: t.app.subtitle,
+    projects: sections.labs.projects.hint,
+    physics: sections.labs.physics.hint,
+    drone: sections.labs.drone.hint,
     power: t.toolbar.powerHint,
     hydraulics: t.toolbar.hydraulicsHint,
     telecom: t.toolbar.telecomHint,

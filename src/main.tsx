@@ -3,13 +3,17 @@ import { AnimateUIProvider } from '@animate-ui/react/provider'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
+import { startInTelegram } from './telegram'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <AnimateUIProvider tempo={1} checkAnimation="draw">
-      <App />
-    </AnimateUIProvider>
-  </StrictMode>,
+// opened from the Telegram bot: let Telegram's script read its launch data before the page moves to its section
+void startInTelegram().then(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <AnimateUIProvider tempo={1} checkAnimation="draw">
+        <App />
+      </AnimateUIProvider>
+    </StrictMode>,
+  ),
 )
 
 // works offline and installs like an app (the built site only: in development it would cache stale files)

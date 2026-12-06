@@ -2,9 +2,10 @@ import { useI18n, type Lang } from '@/i18n'
 import { arHydraulics } from '@/i18n/hydraulics/ar'
 import { enHydraulics } from '@/i18n/hydraulics/en'
 import { faHydraulics } from '@/i18n/hydraulics/fa'
+import { uzHydraulics } from '@/i18n/hydraulics/uz'
 import type { HydraulicsBook } from '@/i18n/hydraulics/types'
 
-const BOOKS: Record<Lang, HydraulicsBook> = { en: enHydraulics, fa: faHydraulics, ar: arHydraulics }
+const BOOKS: Record<Lang, HydraulicsBook> = { en: enHydraulics, fa: faHydraulics, ar: arHydraulics, uz: uzHydraulics }
 
 /** Water, and the colours the lab draws with. */
 export const WATER = '#0ea5e9'
@@ -18,7 +19,7 @@ export const GREEN = '#10a37a'
 export function useHydraulicsBook() {
   const { lang, dir } = useI18n()
   const num = (value: number, fraction = 0) => value.toLocaleString('en-US', { maximumFractionDigits: fraction, useGrouping: false })
-  return { book: BOOKS[lang], lang, dir, num }
+  return { book: BOOKS[lang] ?? enHydraulics, lang, dir, num }
 }
 
 /** A pressure in Pa as text: 0.35 bar, 2.4 bar, 120 bar. */

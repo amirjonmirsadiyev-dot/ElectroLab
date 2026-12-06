@@ -3,12 +3,13 @@ import { useI18n, type Lang } from '@/i18n'
 import { arToolbox } from '@/i18n/toolbox/ar'
 import { enToolbox } from '@/i18n/toolbox/en'
 import { faToolbox } from '@/i18n/toolbox/fa'
+import { uzToolbox } from '@/i18n/toolbox/uz'
 import type { ToolboxBook } from '@/i18n/toolbox/types'
 import { TOOL_IDS, type ToolId } from './catalog'
 
 /* What every screen of the Toolbox shares: its words, its layout switch and its look. */
 
-const BOOKS: Record<Lang, ToolboxBook> = { en: enToolbox, fa: faToolbox, ar: arToolbox }
+const BOOKS: Record<Lang, ToolboxBook> = { en: enToolbox, fa: faToolbox, ar: arToolbox, uz: uzToolbox }
 
 const WIDE = '(min-width: 768px)'
 
@@ -29,7 +30,7 @@ export function useBook() {
   const { lang, dir } = useI18n()
   // Persian counts in its own digits; Arabic in this app uses 0–9
   const num = (n: number) => String(n)
-  return { book: BOOKS[lang], dir, lang, num }
+  return { book: BOOKS[lang] ?? enToolbox, dir, lang, num }
 }
 
 /** The pegboard behind every tool: the board's hole pattern, lit in the drawer's colour. */

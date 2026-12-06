@@ -39,7 +39,7 @@ type Shelf = 'all' | PresetCategory
 type LevelChoice = 'any' | PresetLevel
 
 /** Each shelf's colour and the part drawn on its tab: the accents the parts themselves use. */
-const SHELVES: Record<PresetCategory, { accent: string; art: PartType }> = {
+export const SHELVES: Record<PresetCategory, { accent: string; art: PartType }> = {
   first: { accent: '#f59e0b', art: 'lamp' },
   electronics: { accent: '#65a30d', art: 'transistor' },
   science: { accent: '#059669', art: 'oscilloscope' },
@@ -60,7 +60,7 @@ const SHELVES: Record<PresetCategory, { accent: string; art: PartType }> = {
 }
 
 /** The LED drawing is red; these filters turn it into the other colours. */
-const LED_TINTS: Partial<Record<LedColor, string>> = {
+export const LED_TINTS: Partial<Record<LedColor, string>> = {
   yellow: 'hue-rotate(62deg) saturate(1.5) brightness(1.3)',
   green: 'hue-rotate(115deg) saturate(0.9)',
   blue: 'hue-rotate(215deg) saturate(1.1)',
@@ -136,7 +136,7 @@ function LevelBars({ level, className }: { level: PresetLevel; className?: strin
   )
 }
 
-function LevelMark({ level }: { level: PresetLevel }) {
+export function LevelMark({ level }: { level: PresetLevel }) {
   const { t } = useI18n()
   return (
     <span className="inline-flex items-center gap-1.5 text-[11px] leading-none font-medium text-muted-foreground">
@@ -151,7 +151,7 @@ function LevelMark({ level }: { level: PresetLevel }) {
  * breadboard, joined by short wires (red leaves the first part, the dark one
  * comes back from the last). Pictures read left to right in every language.
  */
-function Thumb({ id }: { id: PresetId }) {
+export function Thumb({ id }: { id: PresetId }) {
   const { art } = PRESET_INFO[id]
   const count = art.length
   const size = count === 2 ? 50 : count === 3 ? 44 : 38

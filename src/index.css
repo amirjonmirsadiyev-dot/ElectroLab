@@ -1351,6 +1351,45 @@ html[lang='ar'] {
     0 12px 28px -12px color-mix(in oklch, #f2aa00 60%, transparent);
 }
 
+/* ── bare parts ──
+ * Parts stand on the board by their own shape: no card, no frame and no
+ * breadboard window behind the model. The card keeps its size, so the pins and
+ * wires stay where they were; its outline only shows on hover and when picked. */
+
+.part-node,
+.part-node--active:not(.part-node--selected) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.part-node::after {
+  display: none;
+}
+
+.part-node__stage {
+  background: none;
+  box-shadow: none;
+}
+
+.react-flow__node-part:hover .part-node:not(.part-node--selected) {
+  border-style: dashed;
+  border-color: var(--border);
+}
+
+.part-node--selected {
+  border-style: dashed;
+  border-color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 5%, transparent);
+  box-shadow: none;
+}
+
+.part-node--thinking:not(.part-node--selected) {
+  border-style: dashed;
+  border-color: color-mix(in oklch, #f2aa00 70%, transparent);
+  box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ai-dots > span,
   .status-led--thinking {

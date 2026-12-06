@@ -374,7 +374,7 @@ export function boardFacts(info: BoardInfo): string {
 }
 
 /** The language names the model is asked to answer in. */
-export const LANGUAGE_NAMES = { en: 'English', fa: 'Persian (Farsi)', ar: 'Arabic' } as const
+export const LANGUAGE_NAMES = { en: 'English', fa: 'Persian (Farsi)', ar: 'Arabic', uz: 'Uzbek' } as const
 
 function modeGuide(info: BoardInfo): string {
   const input = info.input?.sensor ? info.input : null

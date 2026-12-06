@@ -41,6 +41,8 @@ export default defineConfig({
     },
   },
   server: {
+    // the temporary https address of a Cloudflare quick tunnel, for trying the Telegram bot before the site is hosted
+    allowedHosts: ['.trycloudflare.com'],
     watch: {
       // nothing in these folders is imported by the app; watching them only costs CPU
       ignored: ['**/.claude/**', '**/dist/**', '**/coverage/**', '**/*.log'],

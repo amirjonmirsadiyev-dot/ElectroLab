@@ -24,7 +24,7 @@ type SettingsState = {
 export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
-      lang: 'en',
+      lang: 'uz',
       theme: 'light',
       sound: true,
       wireColor: 'auto',

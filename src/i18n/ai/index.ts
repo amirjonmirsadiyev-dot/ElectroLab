@@ -3,11 +3,12 @@ import { useSettings } from '@/store/settings'
 import { arAi } from './ar'
 import { enAi } from './en'
 import { faAi } from './fa'
+import { uzAi } from './uz'
 import type { AiBook } from './types'
 
 export type { AiBook }
 
-const BOOKS: Record<Lang, AiBook> = { en: enAi, fa: faAi, ar: arAi }
+const BOOKS: Record<Lang, AiBook> = { en: enAi, fa: faAi, ar: arAi, uz: uzAi }
 
 /** The AI board's words in the current language. */
 export function useAiBook(): AiBook {

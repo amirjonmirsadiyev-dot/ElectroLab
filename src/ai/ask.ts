@@ -30,7 +30,8 @@ import { useAiChat, type ChatTurn } from './store'
 const controllers = new Map<string, AbortController>()
 const turnId = () => crypto.randomUUID().slice(0, 8)
 
-const langOf = (lang: string | undefined): Lang => (lang === 'fa' || lang === 'ar' ? lang : 'en')
+const langOf = (lang: string | undefined): Lang =>
+  lang === 'fa' || lang === 'ar' || lang === 'uz' ? lang : 'en'
 
 /** A part's name in the app's language, with its colour: "ال‌ای‌دی قرمز". */
 export function localPartName(lang: Lang, data: PartData): string {
@@ -38,7 +39,8 @@ export function localPartName(lang: Lang, data: PartData): string {
   const name = t.parts[data.type]?.name ?? data.type
   if ((data.type === 'led' || data.type === 'lamp') && data.color) {
     const color = t.colors[data.color as keyof typeof t.colors] ?? data.color
-    return lang === 'en' ? `${color.toLowerCase()} ${name}` : `${name} ${color}`
+    // English and Uzbek put the colour first; Persian and Arabic put it after the noun
+    return lang === 'en' || lang === 'uz' ? `${color.toLowerCase()} ${name}` : `${name} ${color}`
   }
   return name
 }

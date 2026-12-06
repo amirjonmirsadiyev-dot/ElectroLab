@@ -1,31 +1,36 @@
+
 import { useEffect } from 'react'
 import { useSettings } from '@/store/settings'
 import { ar } from './ar'
 import { en, type Dictionary } from './en'
 import { fa } from './fa'
+import { uz } from './uz'
 
 export type { Dictionary }
 
-export type Lang = 'en' | 'ar' | 'fa'
+export type Lang = 'en' | 'ar' | 'fa' | 'uz'
 export type Direction = 'ltr' | 'rtl'
 
-export const DEFAULT_LANG: Lang = 'en'
+export const DEFAULT_LANG: Lang = 'uz'
 
 /** Languages offered in the language menu, labelled in their own script. */
 export const LANGUAGES: { code: Lang; label: string; short: string; dir: Direction }[] = [
+  { code: 'uz', label: "O‘zbekcha", short: 'UZ', dir: 'ltr' },
   { code: 'en', label: 'English', short: 'EN', dir: 'ltr' },
   { code: 'ar', label: 'العربية', short: 'ع', dir: 'rtl' },
   { code: 'fa', label: 'فارسی', short: 'فا', dir: 'rtl' },
 ]
 
-export const DICTIONARIES: Record<Lang, Dictionary> = { en, ar, fa }
+export const DICTIONARIES: Record<Lang, Dictionary> = { en, ar, fa, uz }
 
 export const directionOf = (lang: Lang): Direction =>
   LANGUAGES.find((l) => l.code === lang)?.dir ?? 'ltr'
 
 /** Older saved settings may hold a language we no longer ship. */
 const known = (lang: string | undefined): Lang =>
-  lang === 'en' || lang === 'ar' || lang === 'fa' ? lang : DEFAULT_LANG
+  lang === 'en' || lang === 'ar' || lang === 'fa' || lang === 'uz'
+    ? lang
+    : DEFAULT_LANG
 
 /** Text for the current language, outside React (e.g. inside effects). */
 export function currentDictionary(): Dictionary {

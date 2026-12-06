@@ -3,15 +3,16 @@ import { useI18n, type Lang } from '@/i18n'
 import { arPipeline } from '@/i18n/pipeline/ar'
 import { enPipeline } from '@/i18n/pipeline/en'
 import { faPipeline } from '@/i18n/pipeline/fa'
+import { uzPipeline } from '@/i18n/pipeline/uz'
 import type { PipelineBook } from '@/i18n/pipeline/types'
 
 /* What every part of the Pipeline Lab shares: its words, its clock and its colours. */
 
-const BOOKS: Record<Lang, PipelineBook> = { en: enPipeline, fa: faPipeline, ar: arPipeline }
+const BOOKS: Record<Lang, PipelineBook> = { en: enPipeline, fa: faPipeline, ar: arPipeline, uz: uzPipeline }
 
 export function usePipelineBook() {
   const { lang, dir } = useI18n()
-  const book = BOOKS[lang]
+  const book = BOOKS[lang] ?? enPipeline
   // every language shows numbers as 0–9
   const digits = (text: string) => text
   /** Seconds as a clock, m:ss. */
