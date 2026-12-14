@@ -24,23 +24,26 @@ Bundan tashqari, bot o‘zi ham javob beradi: tasodifiy fizika qonunini formulas
 
 Xabar yozish maydoni yonidagi **Ochish** tugmasi ilovani darhol ochadi.
 
-## Kompyuterdan tez sinash: bitta buyruq
+## Botni ishga tushirish: bitta buyruq
 
-`telegram-bot/.env` da `BOT_TOKEN` yozilgan bo‘lsa, VS Code terminalida quyidagini yozing:
+Ilova internetda turibdi: https://amirjonmirsadiyev-dot.github.io/ElectroLab/ (har `git push`dan keyin o‘zi yangilanadi).
+`telegram-bot/.env` da `BOT_TOKEN` yozilgan bo‘lsa, terminalda quyidagini yozing:
 
 ```sh
 npm run telegram
 ```
 
-Bu buyruq quyidagilarni ketma-ket bajaradi:
-- ilovani yig‘adi;
-- uni `http://127.0.0.1:5173` da ochadi;
-- Cloudflare orqali vaqtinchalik https manzil oladi va uni `.env` ga yozadi;
-- botni yoqadi.
+Bot shu manzilni ochadi. **Hammasi ishlayapti** degan yozuv chiqqach, Telegram’da botni ochsangiz bo‘ladi. To‘xtatish uchun shu terminalda `Ctrl+C` bosing. Bot to‘xtasa ham sayt ishlayveradi, faqat botning javoblari to‘xtaydi.
 
-**Hammasi ishlayapti** degan yozuv chiqqach, Telegram’da botni ochsangiz bo‘ladi. To‘xtatish uchun shu terminalda `Ctrl+C` bosing.
+### Kompyuterdagi versiyani sinash
 
-Kompyuter o‘chsa yoki uyqu rejimiga o‘tsa, bot ham to‘xtaydi. Qayta yoqqandan keyin buyruqni yana ishga tushiring: manzil har safar yangi bo‘ladi, lekin `.env` o‘zi yangilanadi.
+Push qilinmagan o‘zgarishlarni Telegram’da ko‘rish uchun:
+
+```sh
+npm run telegram:local
+```
+
+Bu ilovani yig‘adi, `http://127.0.0.1:5173` da ochadi, Cloudflare orqali vaqtinchalik https manzil oladi, uni `.env` ga yozadi va botni yoqadi. Manzil har safar yangi bo‘ladi. Keyin oddiy `npm run telegram` yana internetdagi saytga qaytaradi.
 
 ## Doimiy ishga tushirish
 

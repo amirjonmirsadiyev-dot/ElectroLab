@@ -1,6 +1,8 @@
 /*
- * One command to try the bot from this computer: `npm run telegram`.
+ * `npm run telegram` starts the bot with the app on GitHub Pages
+ * (SITE below): nothing else has to run on this computer.
  *
+ * `npm run telegram:local` tries this computer's own build instead:
  * 1. builds the app,
  * 2. serves the build on http://127.0.0.1:5173,
  * 3. opens a temporary https address for it with a Cloudflare quick tunnel,
@@ -21,6 +23,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ENV = path.join(ROOT, 'telegram-bot', '.env')
 const PORT = 5173
 const windows = process.platform === 'win32'
+// the app on the internet: every push to main updates it (.github/workflows/deploy.yml)
+const SITE = 'https://amirjonmirsadiyev-dot.github.io/ElectroLab/'
+const LOCAL = process.argv.includes('--local')
 
 const say = (text) => console.log(`\x1b[36m[telegram]\x1b[0m ${text}`)
 const fail = (text) => {
@@ -64,56 +69,62 @@ function findCloudflared() {
 
 if (!existsSync(ENV)) fail('telegram-bot/.env topilmadi. .env.example dan nusxa olib, BOT_TOKEN ni yozing.')
 if (!/^BOT_TOKEN=\d+:[\w-]{30,}/m.test(readFileSync(ENV, 'utf8'))) fail('telegram-bot/.env da BOT_TOKEN to‘ldirilmagan.')
-if (!(await portFree(PORT))) fail(`${PORT}-port band: bot allaqachon ishlayotgan bo‘lishi mumkin. Avvalgi oynada Ctrl+C bosing yoki kompyuterni qayta yoqing.`)
-const cloudflared = findCloudflared()
+if (LOCAL && !(await portFree(PORT))) fail(`${PORT}-port band: bot allaqachon ishlayotgan bo‘lishi mumkin. Avvalgi oynada Ctrl+C bosing yoki kompyuterni qayta yoqing.`)
+const cloudflared = LOCAL ? findCloudflared() : 'unused'
 if (!cloudflared) fail('cloudflared topilmadi. O‘rnatish: winget install --id Cloudflare.cloudflared')
 
-// ---- 1. build ----
+// ---- 1-3. this computer's build behind a tunnel (only with --local) ----
 
-say('1/4 Ilova yig‘ilmoqda (npm run build)…')
-const build = spawnSync('npm run build', { cwd: ROOT, stdio: 'inherit', shell: true })
-if (build.status !== 0) fail('Build xato bilan tugadi, yuqoridagi xabarga qarang.')
+const url = LOCAL ? await localSite() : SITE
 
-// ---- 2. serve the build ----
+async function localSite() {
 
-say(`2/4 Ilova http://127.0.0.1:${PORT} da ochilmoqda…`)
-const preview = spawn(`npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`, {
-  cwd: ROOT,
-  shell: true,
-  stdio: 'ignore',
-})
-children.push(preview)
-preview.on('exit', (code) => code !== null && code !== 0 && fail('Ilova serveri to‘xtab qoldi.'))
+  say('1/4 Ilova yig‘ilmoqda (npm run build)…')
+  const build = spawnSync('npm run build', { cwd: ROOT, stdio: 'inherit', shell: true })
+  if (build.status !== 0) fail('Build xato bilan tugadi, yuqoridagi xabarga qarang.')
 
-// ---- 3. the tunnel ----
+  // ---- 2. serve the build ----
 
-say('3/4 Vaqtinchalik https manzil ochilmoqda (Cloudflare)…')
-const tunnel = spawn(cloudflared, ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${PORT}`], { cwd: ROOT })
-children.push(tunnel)
-const url = await new Promise((resolve) => {
-  let log = ''
-  const timer = setTimeout(() => fail(`Tunnel manzil bermadi. Internet bormi?\n${log.slice(-800)}`), 60000)
-  const read = (chunk) => {
-    log += chunk
-    const match = log.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/)
-    if (match) {
-      clearTimeout(timer)
-      resolve(match[0] + '/')
+  say(`2/4 Ilova http://127.0.0.1:${PORT} da ochilmoqda…`)
+  const preview = spawn(`npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`, {
+    cwd: ROOT,
+    shell: true,
+    stdio: 'ignore',
+  })
+  children.push(preview)
+  preview.on('exit', (code) => code !== null && code !== 0 && fail('Ilova serveri to‘xtab qoldi.'))
+
+  // ---- 3. the tunnel ----
+
+  say('3/4 Vaqtinchalik https manzil ochilmoqda (Cloudflare)…')
+  const tunnel = spawn(cloudflared, ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${PORT}`], { cwd: ROOT })
+  children.push(tunnel)
+  const url = await new Promise((resolve) => {
+    let log = ''
+    const timer = setTimeout(() => fail(`Tunnel manzil bermadi. Internet bormi?\n${log.slice(-800)}`), 60000)
+    const read = (chunk) => {
+      log += chunk
+      const match = log.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/)
+      if (match) {
+        clearTimeout(timer)
+        resolve(match[0] + '/')
+      }
     }
-  }
-  tunnel.stdout.on('data', read)
-  tunnel.stderr.on('data', read)
-})
-tunnel.on('exit', () => fail('Tunnel uzilib qoldi.'))
+    tunnel.stdout.on('data', read)
+    tunnel.stderr.on('data', read)
+  })
+  tunnel.on('exit', () => fail('Tunnel uzilib qoldi.'))
 
-// a new quick tunnel takes a few seconds before its address answers
-for (let i = 0; i < 30; i++) {
-  try {
-    if ((await fetch(url)).ok) break
-  } catch {
-    // not ready yet
+  // a new quick tunnel takes a few seconds before its address answers
+  for (let i = 0; i < 30; i++) {
+    try {
+      if ((await fetch(url)).ok) break
+    } catch {
+      // not ready yet
+    }
+    await new Promise((r) => setTimeout(r, 2000))
   }
-  await new Promise((r) => setTimeout(r, 2000))
+  return url
 }
 
 const env = readFileSync(ENV, 'utf8')
@@ -121,7 +132,7 @@ writeFileSync(ENV, /^WEBAPP_URL=.*$/m.test(env) ? env.replace(/^WEBAPP_URL=.*$/m
 
 // ---- 4. the bot ----
 
-say(`4/4 Bot ishga tushmoqda. Ilova manzili: ${url}`)
+say(`${LOCAL ? '4/4 ' : ''}Bot ishga tushmoqda. Ilova manzili: ${url}`)
 const bot = spawn(process.execPath, [path.join(ROOT, 'telegram-bot', 'bot.mjs')], {
   cwd: ROOT,
   stdio: 'inherit',

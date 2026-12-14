@@ -11,7 +11,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "telegram": "node telegram-bot/start.mjs"
+    "telegram": "node telegram-bot/start.mjs",
+    "telegram:local": "node telegram-bot/start.mjs --local"
   },
   "dependencies": {
     "@animate-ui/react": "^2.4.2",
