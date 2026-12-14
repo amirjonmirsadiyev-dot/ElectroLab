@@ -91,13 +91,13 @@ describe("this project's own workflow (.github/workflows/deploy.yml)", () => {
     expect(jobStateAt(check, 0)).toBe('queued')
   })
 
-  it('an old version is only checked: release and publish are skipped by their if', () => {
+  it('an old version is not released again, but the site is still published', () => {
     const s = scenario(workflow)
     const run = simulate(workflow, { ...s, knobs: { ...s.knobs, 'check.version.new': 'false' } }, noActions)
     expect(run.jobs.release).toMatchObject({ conclusion: 'skipped', reason: 'if' })
-    expect(run.jobs.publish).toMatchObject({ conclusion: 'skipped', reason: 'if' })
+    expect(run.jobs.publish.conclusion).toBe('success')
     const prepare = run.jobs.check.lanes[0].steps.find((s) => s.name === 'Prepare the site')
-    expect(prepare?.conclusion).toBe('skipped')
+    expect(prepare?.conclusion).toBe('success')
     expect(run.conclusion).toBe('success')
   })
 

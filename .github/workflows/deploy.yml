@@ -2,8 +2,9 @@
 #
 # Every push to main is checked: type check, build and every test.
 # When the "version" in package.json is new (it has no vX.Y.Z tag yet), the
-# same run also tags the commit, publishes a GitHub release with the changes
-# since the last one, and puts the new build live at https://circuitlab.app.
+# same run also tags the commit and publishes a GitHub release with the changes
+# since the last one. Every push to main puts the build live at
+# https://amirjonmirsadiyev-dot.github.io/ElectroLab/
 # "Run workflow" in the Actions tab republishes the current build by hand.
 name: Check, release and publish
 
@@ -59,15 +60,12 @@ jobs:
           fi
 
       - name: Prepare the site
-        if: steps.version.outputs.new == 'true' || github.event_name == 'workflow_dispatch'
         # the app has a single page: any unknown address opens it too
         run: cp dist/index.html dist/404.html
 
-      - if: steps.version.outputs.new == 'true' || github.event_name == 'workflow_dispatch'
-        uses: actions/configure-pages@v6
+      - uses: actions/configure-pages@v6
 
-      - if: steps.version.outputs.new == 'true' || github.event_name == 'workflow_dispatch'
-        uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -98,14 +96,13 @@ jobs:
               echo "The first public release of Circuit Lab: a circuit simulator for kids in English, Persian and Arabic."
             fi
             echo
-            echo "Live at https://circuitlab.app"
+            echo "Live at https://amirjonmirsadiyev-dot.github.io/ElectroLab/"
           } > notes.md
           gh release create "$VERSION" --target "$GITHUB_SHA" --title "Circuit Lab $VERSION" --notes-file notes.md
 
   publish:
-    name: Publish to circuitlab.app
+    name: Publish to GitHub Pages
     needs: check
-    if: needs.check.outputs.new == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       pages: write

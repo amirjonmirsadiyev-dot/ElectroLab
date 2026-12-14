@@ -9,7 +9,10 @@
 const VERSION = '__VERSION__'
 const PAGES = `circuitlab-pages-${VERSION}`
 const ASSETS = `circuitlab-assets-${VERSION}`
-const START = ['/', '/manifest.webmanifest', '/favicon.svg', '/logo.svg', '/icons/icon-192.png']
+// relative to sw.js, so the app works in a subfolder too (GitHub Pages)
+const HOME = new URL('./', self.location).href
+const ASSET_PATH = new URL('./assets/', self.location).pathname
+const START = [HOME, './manifest.webmanifest', './favicon.svg', './logo.svg', './icons/icon-192.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(PAGES).then((cache) => cache.addAll(START)))
@@ -40,16 +43,16 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone()
-            void caches.open(PAGES).then((cache) => cache.put('/', copy))
+            void caches.open(PAGES).then((cache) => cache.put(HOME, copy))
           }
           return response
         })
-        .catch(async () => (await caches.match('/')) ?? Response.error()),
+        .catch(async () => (await caches.match(HOME)) ?? Response.error()),
     )
     return
   }
 
-  if (url.pathname.startsWith('/assets/')) {
+  if (url.pathname.startsWith(ASSET_PATH)) {
     // built files carry a fingerprint in their name, so a saved copy never goes stale
     event.respondWith(
       caches.open(ASSETS).then(async (cache) => {

@@ -31,6 +31,9 @@ const VERSION = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'packa
 
 // https://vite.dev/config/
 export default defineConfig({
+  // relative paths: the site works at a domain's root and in a subfolder such as
+  // https://amirjonmirsadiyev-dot.github.io/ElectroLab/
+  base: './',
   plugins: [react(), tailwindcss(), serviceWorker()],
   define: {
     __APP_VERSION__: JSON.stringify(VERSION),
